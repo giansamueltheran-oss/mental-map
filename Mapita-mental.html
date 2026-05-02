@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa mental: Corrientes antropológicas y cultura</title>
+  <style>
+    :root {
+      --bg-1: #07111f;
+      --bg-2: #101d35;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-soft: rgba(255, 255, 255, 0.72);
+      --text: #132033;
+      --muted: #667085;
+      --line: rgba(255, 255, 255, 0.45);
+      --blue: #4f8cff;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --pink: #f472b6;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #fb7185;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(79, 140, 255, 0.38), transparent 34%),
+        radial-gradient(circle at 82% 12%, rgba(168, 85, 247, 0.32), transparent 34%),
+        radial-gradient(circle at 78% 76%, rgba(34, 211, 238, 0.22), transparent 38%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 90%);
+    }
+
+    .page {
+      width: min(1480px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 44px 0 54px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 26px;
+      align-items: end;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.82);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      backdrop-filter: blur(14px);
+      width: fit-content;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.9);
+    }
+
+    h1 {
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+      max-width: 920px;
+    }
+
+    .hero p {
+      color: rgba(255,255,255,0.78);
+      font-size: 17px;
+      line-height: 1.65;
+      max-width: 600px;
+      justify-self: end;
+    }
+
+    .map-shell {
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06));
+      box-shadow: var(--shadow);
+      border-radius: 38px;
+      padding: 34px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .map-shell::before {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,211,238,0.18), transparent 68%);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .mind-map {
+      position: relative;
+      min-height: 860px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, minmax(78px, auto));
+      gap: 20px;
+    }
+
+    #connectors {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    #connectors path {
+      fill: none;
+      stroke: rgba(255,255,255,0.42);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 8 10;
+      filter: drop-shadow(0 0 10px rgba(34,211,238,0.28));
+      animation: dash 18s linear infinite;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -180; }
+    }
+
+    .node {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--radius);
+    }
+
+    .central {
+      grid-column: 5 / 9;
+      grid-row: 4 / 6;
+      align-self: center;
+      justify-self: center;
+      width: min(100%, 430px);
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 34px;
+      text-align: center;
+      color: #fff;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255,255,255,0.32), transparent 36%),
+        linear-gradient(135deg, rgba(79,140,255,0.95), rgba(168,85,247,0.95));
+      box-shadow: 0 28px 70px rgba(79, 140, 255, 0.33);
+      border: 1px solid rgba(255,255,255,0.34);
+    }
+
+    .central::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 36px;
+      pointer-events: none;
+    }
+
+    .central .icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.18);
+      font-size: 34px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+
+    .central h2 {
+      font-size: 32px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+    }
+
+    .central p {
+      color: rgba(255,255,255,0.84);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .branch {
+      min-height: 250px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.72);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.18);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .branch:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 62px rgba(0,0,0,0.26);
+    }
+
+    .branch::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 8px;
+      background: var(--accent);
+    }
+
+    .branch-inner {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .branch-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .badge {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--accent) 20%, white);
+      color: color-mix(in srgb, var(--accent) 78%, black);
+      font-size: 24px;
+    }
+
+    .branch h3 {
+      font-size: 22px;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin-bottom: 5px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .detail {
+      padding: 12px 13px;
+      border-radius: 18px;
+      background: #f7f9fc;
+      border: 1px solid #edf1f7;
+    }
+
+    .detail strong {
+      display: block;
+      color: #334155;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .detail span {
+      color: #475569;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 750;
+      color: color-mix(in srgb, var(--accent) 80%, black);
+      background: color-mix(in srgb, var(--accent) 14%, white);
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, white);
+    }
+
+    .evolucionismo {
+      --accent: var(--amber);
+      grid-column: 1 / 5;
+      grid-row: 1 / 4;
+    }
+
+    .difusionismo {
+      --accent: var(--cyan);
+      grid-column: 5 / 9;
+      grid-row: 1 / 4;
+    }
+
+    .particularismo {
+      --accent: var(--green);
+      grid-column: 9 / 13;
+      grid-row: 1 / 4;
+    }
+
+    .funcionalismo {
+      --accent: var(--blue);
+      grid-column: 1 / 5;
+      grid-row: 6 / 9;
+    }
+
+    .estructuralismo {
+      --accent: var(--purple);
+      grid-column: 5 / 9;
+      grid-row: 6 / 9;
+    }
+
+    .simbolismo {
+      --accent: var(--pink);
+      grid-column: 9 / 13;
+      grid-row: 6 / 9;
+    }
+
+    .takeaway {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
+    }
+
+    .summary-card,
+    .timeline-card {
+      border-radius: 32px;
+      background: rgba(255,255,255,0.9);
+      color: var(--text);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.18);
+      padding: 26px;
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .summary-card h2,
+    .timeline-card h2 {
+      font-size: 26px;
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+    }
+
+    .summary-card p {
+      color: #475569;
+      line-height: 1.7;
+      font-size: 15.5px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 134px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 12px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+    }
+
+    .timeline-item strong {
+      color: #0f172a;
+      font-size: 13px;
+    }
+
+    .timeline-item span {
+      color: #64748b;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1100px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero p {
+        justify-self: start;
+      }
+
+      .mind-map {
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+      }
+
+      #connectors {
+        display: none;
+      }
+
+      .central,
+      .branch {
+        width: 100%;
+      }
+
+      .central {
+        min-height: auto;
+        order: -1;
+      }
+
+      .takeaway {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 24px, 1480px);
+        padding-top: 24px;
+      }
+
+      .map-shell {
+        padding: 16px;
+        border-radius: 28px;
+      }
+
+      .central,
+      .branch,
+      .summary-card,
+      .timeline-card {
+        border-radius: 24px;
+      }
+
+      .central {
+        padding: 26px 20px;
+      }
+
+      .central h2 {
+        font-size: 27px;
+      }
+
+      .branch-inner {
+        padding: 21px;
+      }
+
+      .branch-head {
+        flex-direction: column;
+      }
+
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span></span> Mapa mental visual</div>
+        <h1>Corrientes antropológicas y estudio de la cultura</h1>
+      </div>
+      <p>
+        Una lectura comparativa de cómo distintas escuelas explicaron el cambio cultural, la diversidad, la función social, las estructuras compartidas y el poder de los símbolos.
+      </p>
+    </header>
+
+    <section class="map-shell" aria-label="Mapa mental de corrientes antropológicas">
+      <div class="mind-map" id="mindMap">
+        <svg id="connectors" aria-hidden="true"></svg>
+
+        <article class="node central" id="centralNode">
+          <div class="icon">🌍</div>
+          <h2>Antropología y cultura</h2>
+          <p>
+            La antropología permite comprender la diversidad humana. Sus teorías han cambiado la forma de analizar cómo nacen, se transforman y adquieren significado las culturas.
+          </p>
+        </article>
+
+        <article class="node branch evolucionismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">🧬</div>
+              <div>
+                <h3>Evolucionismo</h3>
+                <p class="tagline">Cambio gradual, desarrollo lineal y adaptación.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Mitad del siglo XIX, en Norte América y Europa.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>Las especies y sociedades cambian con el tiempo para adaptarse, sobrevivir y reproducirse.</span>
+              </div>
+              <div class="detail">
+                <strong>En cultura</strong>
+                <span>Propone que todas las culturas pasan por los mismos estadios de desarrollo.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Proceso lineal</span>
+              <span class="pill">Adaptación</span>
+              <span class="pill">Visión etnocéntrica</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="node branch difusionismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">↔️</div>
+              <div>
+                <h3>Difusionismo</h3>
+                <p class="tagline">La cultura se expande por contacto, imitación e intercambio.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Finales del siglo XIX e inicios del siglo XX, especialmente Gran Bretaña y Alemania.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>Las sociedades crean cultura observando, copiando y adaptando elementos de otros grupos.</span>
+              </div>
+              <div class="detail">
+                <strong>Relación</strong>
+                <span>Surge como contraposición al evolucionismo.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Imitación</span>
+              <span class="pill">Contacto cultural</span>
+              <span class="pill">Intercambio</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="node branch particularismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">🧭</div>
+              <div>
+                <h3>Particularismo Histórico</h3>
+                <p class="tagline">Cada cultura debe entenderse desde su propia historia.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Comienzos del siglo XX, en Norte América.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>Lo común entre las culturas no es la igualdad, sino la diferencia.</span>
+              </div>
+              <div class="detail">
+                <strong>Aporte</strong>
+                <span>Critica las teorías evolucionistas lineales y defiende la diversidad cultural.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Diversidad</span>
+              <span class="pill">Historia propia</span>
+              <span class="pill">No universalismo lineal</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="node branch funcionalismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">⚙️</div>
+              <div>
+                <h3>Funcionalismo</h3>
+                <p class="tagline">Cada elemento social cumple una función dentro del sistema.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Principios del siglo XX, en Europa, especialmente Gran Bretaña.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>Los aspectos de una sociedad son indispensables para su mantenimiento.</span>
+              </div>
+              <div class="detail">
+                <strong>Método</strong>
+                <span>Comprende cada fenómeno social dentro de su propio contexto de producción.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Función social</span>
+              <span class="pill">Contexto</span>
+              <span class="pill">Experiencia</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="node branch estructuralismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">🧩</div>
+              <div>
+                <h3>Estructuralismo</h3>
+                <p class="tagline">Busca estructuras universales detrás de la diversidad cultural.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Segunda mitad del siglo XX, en Europa, especialmente Francia.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>La cultura favorece la unidad psíquica de las personas.</span>
+              </div>
+              <div class="detail">
+                <strong>Aporte</strong>
+                <span>Los invariantes culturales permiten comprensión mutua y normas universales.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Estructuras</span>
+              <span class="pill">Universales</span>
+              <span class="pill">Interpretación</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="node branch simbolismo" data-branch>
+          <div class="branch-inner">
+            <div class="branch-head">
+              <div class="badge">🔮</div>
+              <div>
+                <h3>Simbolismo</h3>
+                <p class="tagline">Analiza símbolos, significados y acción simbólica en la sociedad.</p>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail">
+                <strong>Origen</strong>
+                <span>Últimas décadas del siglo XX, en Europa y Norte América.</span>
+              </div>
+              <div class="detail">
+                <strong>Idea central</strong>
+                <span>Las personas usan símbolos que representan fuerzas sociales activas.</span>
+              </div>
+              <div class="detail">
+                <strong>Función</strong>
+                <span>Los símbolos cumplen funciones sociales y pueden satisfacer necesidades personales.</span>
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="pill">Símbolos</span>
+              <span class="pill">Significado</span>
+              <span class="pill">Acción social</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="takeaway">
+      <article class="summary-card">
+        <h2>Conclusión general</h2>
+        <p>
+          El estudio antropológico de la cultura evolucionó desde explicaciones lineales y universalistas hacia enfoques más contextuales, históricos, funcionales y simbólicos. En conjunto, estas corrientes amplían la comprensión de la diversidad humana: unas explican el cambio, otras el contacto entre sociedades, otras la historia particular de cada cultura y otras los significados profundos que organizan la vida social.
+        </p>
+      </article>
+
+      <article class="timeline-card">
+        <h2>Línea de evolución de las ideas</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <strong>Mitad S. XIX</strong>
+            <span>Evolucionismo: desarrollo lineal y adaptación.</span>
+          </div>
+          <div class="timeline-item">
+            <strong>Finales S. XIX / inicios S. XX</strong>
+            <span>Difusionismo: cultura por imitación, contacto e intercambio.</span>
+          </div>
+          <div class="timeline-item">
+            <strong>Comienzos S. XX</strong>
+            <span>Particularismo Histórico y Funcionalismo: contexto, historia propia y función social.</span>
+          </div>
+          <div class="timeline-item">
+            <strong>Segunda mitad S. XX</strong>
+            <span>Estructuralismo: estructuras universales detrás de la cultura.</span>
+          </div>
+          <div class="timeline-item">
+            <strong>Últimas décadas S. XX</strong>
+            <span>Simbolismo: símbolos, significados y fuerzas sociales activas.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const map = document.getElementById("mindMap");
+    const svg = document.getElementById("connectors");
+    const central = document.getElementById("centralNode");
+    const branches = [...document.querySelectorAll("[data-branch]")];
+
+    function centerOf(element) {
+      const mapRect = map.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left - mapRect.left + rect.width / 2,
+        y: rect.top - mapRect.top + rect.height / 2
+      };
+    }
+
+    function drawConnectors() {
+      svg.innerHTML = "";
+      const mapRect = map.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${mapRect.width} ${mapRect.height}`);
+      svg.setAttribute("width", mapRect.width);
+      svg.setAttribute("height", mapRect.height);
+
+      const start = centerOf(central);
+
+      branches.forEach((branch) => {
+        const end = centerOf(branch);
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const curve = Math.min(140, Math.max(70, Math.abs(dx) * 0.22));
+        const c1x = start.x + dx * 0.32;
+        const c1y = start.y + dy * 0.14 + (dy < 0 ? -curve : curve) * 0.18;
+        const c2x = start.x + dx * 0.68;
+        const c2y = end.y - dy * 0.14 + (dy < 0 ? curve : -curve) * 0.18;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${start.x} ${start.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${end.x} ${end.y}`);
+        svg.appendChild(path);
+      });
+    }
+
+    window.addEventListener("load", drawConnectors);
+    window.addEventListener("resize", drawConnectors);
+  </script>
+</body>
+</html>
